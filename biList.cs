@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Collections;
 using System;
 
+namespace L2750.General;
+
 public class BiList<T> : IList<T>,IList
 {
 	public BiList() {}

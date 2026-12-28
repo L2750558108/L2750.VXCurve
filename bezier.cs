@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Util
+namespace L2750.General
 {
 	public static class Bezier
 	{

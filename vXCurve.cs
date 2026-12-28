@@ -1,15 +1,17 @@
-global using NXCurve = Util.VXCurve<double>;
+global using NXCurve = L2750.VXCurve.VXCurve<double>;
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using L2750.General;
 
 /*
 	Todo:
 		EvaluationMode是否应该传给VXPoint
 */
 
-namespace Util
+
+namespace L2750.VXCurve
 {
 	public class VXCurve<VType> : Cloneable<VXCurve<VType>>
 	{

@@ -1,5 +1,7 @@
 using System;
 
+namespace L2750.General;
+
 public abstract class EasingHandler
 {
 	public abstract double GetValueIn(double x);

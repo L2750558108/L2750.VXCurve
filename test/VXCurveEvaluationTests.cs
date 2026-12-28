@@ -1,8 +1,8 @@
 using System;
-using Util;
-using Util.NXCurvePoints;
+using L2750.VXCurve;
+using L2750.VXCurve.NXCurvePoints;
 using Xunit;
-using NXCurve = Util.VXCurve<double>;
+using NXCurve = L2750.VXCurve.VXCurve<double>;
 
 namespace VXCurveTests;
 

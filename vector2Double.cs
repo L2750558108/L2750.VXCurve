@@ -1,6 +1,6 @@
 using System;
 
-namespace Util
+namespace L2750.General
 {
 	public struct Vector2Double : IEquatable<Vector2Double>
 	{
