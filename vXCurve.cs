@@ -3,7 +3,6 @@ global using NXCurve = L2750.VXCurve.VXCurve<double>;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using L2750.General;
 
 /*
 	Todo:

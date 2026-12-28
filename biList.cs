@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Collections;
 using System;
 
-namespace L2750.General;
+namespace L2750.VXCurve;
 
-public class BiList<T> : IList<T>,IList
+class BiList<T> : IList<T>,IList
 {
 	public BiList() {}
 	public BiList(int capacity)

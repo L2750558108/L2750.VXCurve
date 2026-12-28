@@ -1,4 +1,4 @@
-namespace L2750.General;
+namespace L2750.VXCurve;
 
 public interface Cloneable<T> where T : Cloneable<T>
 {

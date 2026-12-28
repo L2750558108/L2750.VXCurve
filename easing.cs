@@ -1,8 +1,8 @@
 using System;
 
-namespace L2750.General;
+namespace L2750.VXCurve;
 
-public abstract class EasingHandler
+abstract class EasingHandler
 {
 	public abstract double GetValueIn(double x);
 	public abstract double GetValueOut(double x);
@@ -10,7 +10,7 @@ public abstract class EasingHandler
 }
 
 
-public class SineEasingHandler : EasingHandler
+class SineEasingHandler : EasingHandler
 {
 	public override double GetValueIn(double x)
 	{
@@ -28,7 +28,7 @@ public class SineEasingHandler : EasingHandler
 	}
 }
 
-public class QuadEasingHandler : EasingHandler
+class QuadEasingHandler : EasingHandler
 {
 	const int power = 2;
 
@@ -48,7 +48,7 @@ public class QuadEasingHandler : EasingHandler
 	}
 }
 
-public class CubicEasingHandler : EasingHandler
+class CubicEasingHandler : EasingHandler
 {
 	const int power = 3;
 
@@ -68,7 +68,7 @@ public class CubicEasingHandler : EasingHandler
 	}
 }
 
-public class QuartEasingHandler : EasingHandler
+class QuartEasingHandler : EasingHandler
 {
 	const int power = 4;
 
@@ -88,7 +88,7 @@ public class QuartEasingHandler : EasingHandler
 	}
 }
 
-public class QuintEasingHandler : EasingHandler
+class QuintEasingHandler : EasingHandler
 {
 	const int power = 5;
 
@@ -108,7 +108,7 @@ public class QuintEasingHandler : EasingHandler
 	}
 }
 
-public class ExpoEasingHandler : EasingHandler
+class ExpoEasingHandler : EasingHandler
 {
 	public override double GetValueIn(double x)
 	{
@@ -126,7 +126,7 @@ public class ExpoEasingHandler : EasingHandler
 	}
 }
 
-public class CircEasingHandler : EasingHandler
+class CircEasingHandler : EasingHandler
 {
 	public override double GetValueIn(double x)
 	{
@@ -145,7 +145,7 @@ public class CircEasingHandler : EasingHandler
  
 }
 
-public class BackEasingHandler : EasingHandler
+class BackEasingHandler : EasingHandler
 {
 	public override double GetValueIn(double x)
 	{
@@ -163,7 +163,7 @@ public class BackEasingHandler : EasingHandler
 	}
 }
 
-public class ElasticEasingHandler : EasingHandler
+class ElasticEasingHandler : EasingHandler
 {
 	public override double GetValueIn(double x)
 	{
@@ -181,7 +181,7 @@ public class ElasticEasingHandler : EasingHandler
 	}
 }
 
-public class BounceEasingHandler : EasingHandler
+class BounceEasingHandler : EasingHandler
 {
 	public override double GetValueIn(double x)
 	{
@@ -209,7 +209,7 @@ public class BounceEasingHandler : EasingHandler
 }
 
 
-public static class PowerEasingHelper
+static class PowerEasingHelper
 {
 	public static double GetValueIn(double x,int power)
 	{

@@ -1,8 +1,8 @@
 using System;
 
-namespace L2750.General
+namespace L2750.VXCurve
 {
-	public struct Vector2Double : IEquatable<Vector2Double>
+	struct Vector2Double : IEquatable<Vector2Double>
 	{
 		public double X;
 		public double Y;

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 
-namespace L2750.General
+namespace L2750.VXCurve
 {
-	public static class Bezier
+	static class Bezier
 	{
 		public static List<Vector2Double> GetPoints(List<Vector2Double> controlPoints,int outputPointCount)
 		{
