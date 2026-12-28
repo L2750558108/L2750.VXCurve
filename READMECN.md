@@ -6,14 +6,15 @@ L2750.VXCurve 是一个面向对象设计的通用曲线插值库，可以使用
 
 （注意：关于每个点对象所管理的 x 值范围，具体细节根据相关点对象的 `YieldsX` 属性或求值时使用的 `EvaluationMode` 有所不同，参见属性文档）
 
-此库还提供一些预制的 `VXCurve<TValue>.VXPoint` 插值对象实现：<br>
-&nbsp;&nbsp;对于所有类型，提供<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`ValuedPoint`：始终返回常量<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`FunctionPoint` ：设置插值委托<br>
-&nbsp;&nbsp;对于 `double` 类型，提供（在 `L2750.VXCurve.NXCurvePoints` 中）<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`LinearPoint`：线性插值<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`BezierPoint`：3 阶 bezier 曲线插值<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`EasingPoint` ：easings.net 中的 30 种缓动插值<br>
+此库还提供一些预制的 `VXCurve<TValue>.VXPoint` 插值对象实现：
+
+- 对于所有类型，提供：
+  - `ValuedPoint`：始终返回常量
+  - `FunctionPoint`：设置插值委托
+- 对于 `double` 类型，提供（在 `L2750.VXCurve.NXCurvePoints` 中）：
+  - `LinearPoint`：线性插值
+  - `BezierPoint`：3 阶 bezier 曲线插值
+  - `EasingPoint`：easings.net 中的 30 种缓动插值
 
 ## 安装
 

@@ -6,14 +6,15 @@ All types provided by this library are in the `L2750.VXCurve` namespace. The cor
 
 (Note: The exact X range managed by each point object varies depending on its `YieldsX` property or the `EvaluationMode` used for evaluation; see the property documentation for details.)
 
-The library also provides several ready-made `VXCurve<TValue>.VXPoint` implementations:<br>
-&nbsp;&nbsp;For all types:<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`ValuedPoint`: always returns a constant<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`FunctionPoint`: uses a configurable evaluation delegate<br>
-&nbsp;&nbsp;For `double` (in `L2750.VXCurve.NXCurvePoints`):<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`LinearPoint`: linear interpolation<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`BezierPoint`: cubic Bezier curve interpolation<br>
-&nbsp;&nbsp;&nbsp;&nbsp;`EasingPoint`: 30 easing functions from easings.net<br>
+The library also provides several ready-made `VXCurve<TValue>.VXPoint` implementations:
+
+- For all types:
+  - `ValuedPoint`: always returns a constant
+  - `FunctionPoint`: uses a configurable evaluation delegate
+- For `double` (in `L2750.VXCurve.NXCurvePoints`):
+  - `LinearPoint`: linear interpolation
+  - `BezierPoint`: cubic Bezier curve interpolation
+  - `EasingPoint`: 30 easing functions from easings.net
 
 ## Installation
 

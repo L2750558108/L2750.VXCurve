@@ -5,7 +5,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <PackageId>L2750.VXCurve</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>2750558108</Authors>
     <Description>A general-purpose, object-oriented curve interpolation library. Features the ability to use different interpolation methods for different parts of the same curve.</Description>
     <PackageTags>curve;vxcurve;bezier;easing;interpolation</PackageTags>
