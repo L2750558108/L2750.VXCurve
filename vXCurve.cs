@@ -12,21 +12,21 @@ using System.Linq;
 
 namespace L2750.VXCurve
 {
-	public class VXCurve<VType> : Cloneable<VXCurve<VType>>
+	public class VXCurve<TValue> : ICloneable<VXCurve<TValue>>
 	{
 		public VXCurve(){}
-		public VXCurve(VType defaultValue)
+		public VXCurve(TValue defaultValue)
 		{
 			SetDefaultValue(defaultValue);
 		}
 
-		public virtual VXCurve<VType> Clone()
+		public virtual VXCurve<TValue> Clone()
 		{
 			return Clone(true);
 		}
-		public VXCurve<VType> Clone(bool clonePoint)
+		public VXCurve<TValue> Clone(bool clonePoint)
 		{
-			var clone = new VXCurve<VType>();
+			var clone = new VXCurve<TValue>();
 			clone.SetDefaultValue(GetDefaultValue());
 			clone.MergeCurve(this,clonePoint);
 			return clone;
@@ -40,7 +40,7 @@ namespace L2750.VXCurve
 			}
 		}
 
-		public static implicit operator VXCurve<VType>(VType obj)
+		public static implicit operator VXCurve<TValue>(TValue obj)
 		{
 			return new(obj);
 		}
@@ -48,9 +48,9 @@ namespace L2750.VXCurve
 
 		public enum EvaluationMode
 		{
-			normal,
-			leftLimit,
-			rightLimit
+			Normal,
+			LeftLimit,
+			RightLimit
 		}
 
 
@@ -61,12 +61,12 @@ namespace L2750.VXCurve
 		}
 
 
-		VType defaultValue = default;
-		public VType GetDefaultValue()
+		TValue defaultValue = default;
+		public TValue GetDefaultValue()
 		{
 			return defaultValue;
 		}
-		public void SetDefaultValue(VType value)
+		public void SetDefaultValue(TValue value)
 		{
 			defaultValue = value;
 
@@ -106,7 +106,7 @@ namespace L2750.VXCurve
 			}
 
 			int left = 0;
-			int right = GetPointCount() - 1;
+			int right = Count - 1;
 
 			while(left <= right)
 			{
@@ -136,7 +136,7 @@ namespace L2750.VXCurve
 
 		public int GetEqualXPointsBeginIndex(int index)
 		{
-			if(index < 0 || index >= GetPointCount()) throw new ArgumentOutOfRangeException(nameof(index));
+			if(index < 0 || index >= Count) throw new ArgumentOutOfRangeException(nameof(index));
 
 			var i = index;
 			var pt = GetPointAt(index);
@@ -148,24 +148,24 @@ namespace L2750.VXCurve
 		}
 		public int GetEqualXPointsEndIndex(int index)
 		{
-			if(index < 0 || index >= GetPointCount()) throw new ArgumentOutOfRangeException(nameof(index));
+			if(index < 0 || index >= Count) throw new ArgumentOutOfRangeException(nameof(index));
 
 			var i = index;
 			var pt = GetPointAt(index);
-			while(i + 1 < GetPointCount() && pt.GetX() == GetPointAt(i + 1).GetX())
+			while(i + 1 < Count && pt.GetX() == GetPointAt(i + 1).GetX())
 			{
 				i++;
 			}
 			return i;
 		}
 
-		public int GetPointIndexOwnsXOfPointAt(int index,EvaluationMode evaluationMode = EvaluationMode.normal)
+		public int GetPointIndexOwnsXOfPointAt(int index,EvaluationMode evaluationMode = EvaluationMode.Normal)
 		{
-			if(evaluationMode == EvaluationMode.leftLimit)
+			if(evaluationMode == EvaluationMode.LeftLimit)
 			{
 				return GetEqualXPointsBeginIndex(index) - 1;
 			}
-			else if(evaluationMode == EvaluationMode.rightLimit)
+			else if(evaluationMode == EvaluationMode.RightLimit)
 			{
 				return GetEqualXPointsEndIndex(index);
 			}
@@ -173,7 +173,7 @@ namespace L2750.VXCurve
 			// 使用最右侧的不具有yieldSelfX的点
 			int ownerIndex = -1;
 			var pt = GetPointAt(index);
-			for(int i = index;i < GetPointCount() && GetPointAt(i).GetX() == pt.GetX();i++)
+			for(int i = index;i < Count && GetPointAt(i).GetX() == pt.GetX();i++)
 			{
 				if(!GetPointAt(i).GetYieldsSelfX())
 				{
@@ -190,7 +190,7 @@ namespace L2750.VXCurve
 				}
 			}
 		}
-		public int GetPointIndexOwns(double x,EvaluationMode evaluationMode = EvaluationMode.normal)
+		public int GetPointIndexOwns(double x,EvaluationMode evaluationMode = EvaluationMode.Normal)
 		{
 			var ld = GetPointIndexAmongNearestEqualXPointsAtOrBefore(x);
 			if(!ld.isAt) return ld.index;
@@ -208,7 +208,7 @@ namespace L2750.VXCurve
 				{
 					index--;
 				}
-				else if(index < GetPointCount() && x == GetPointAt(index).GetX() && GetPointAt(index).GetEqualXSortIndex() <= equalXSortIndex)
+				else if(index < Count && x == GetPointAt(index).GetX() && GetPointAt(index).GetEqualXSortIndex() <= equalXSortIndex)
 				{
 					index++;
 				}
@@ -229,44 +229,44 @@ namespace L2750.VXCurve
 		}
 
 
-		public VType GetValue(double x,EvaluationMode evaluationMode = EvaluationMode.normal)
+		public TValue GetValue(double x,EvaluationMode evaluationMode = EvaluationMode.Normal)
 		{
 			var index = GetPointIndexOwns(x,evaluationMode);
 
 			if(index >= 0)
 			{
 				var thisPoint = GetPointAt(index);
-				var nextPoint = (index < GetPointCount() - 1) ? GetPointAt(index + 1) : null;
+				var nextPoint = (index < Count - 1) ? GetPointAt(index + 1) : null;
 
 				return thisPoint.GetValue(x,nextPoint);
 			}
-			else if(GetPointCount() > 0)
+			else if(Count > 0)
 			{
 				return GetPointAt(0).GetValueBeforeFirst(x);
 			}
 
 			return defaultValue;
 		}
-		public VXCurve<VType> GetMetaCurve(double? virtualLastX = null,double? virtualNextX = null) // 每个点提供[自身x，下一个点x)范围内的meta曲线，因此在交界处会存在x位置重复的点
+		public VXCurve<TValue> GetMetaCurve(double? virtualLastX = null,double? virtualNextX = null) // 每个点提供[自身x，下一个点x)范围内的meta曲线，因此在交界处会存在x位置重复的点
 		{
-			if(GetPointCount() > 0)
+			if(Count > 0)
 			{
 				if(virtualLastX.HasValue) virtualLastX = Math.Min(virtualLastX.Value,GetPointAt(0).GetX());
-				if(virtualNextX.HasValue) virtualNextX = Math.Max(virtualNextX.Value,GetPointAt(GetPointCount() - 1).GetX());
+				if(virtualNextX.HasValue) virtualNextX = Math.Max(virtualNextX.Value,GetPointAt(Count - 1).GetX());
 			}
 
-			static bool Validate(VXCurve<VType> curve,double? expectedBegin,double? expectedEnd)
+			static bool Validate(VXCurve<TValue> curve,double? expectedBegin,double? expectedEnd)
 			{
-				if(curve.GetPointCount() < ((expectedBegin.HasValue ? 1 : 0) + (expectedEnd.HasValue ? 1 : 0)))
+				if(curve.Count < ((expectedBegin.HasValue ? 1 : 0) + (expectedEnd.HasValue ? 1 : 0)))
 					return false;
 				if(expectedBegin.HasValue && curve.GetPointAt(0).GetX() != expectedBegin.Value)
 					return false;
-				if(expectedEnd.HasValue && curve.GetPointAt(curve.GetPointCount() - 1).GetX() != expectedEnd.Value)
+				if(expectedEnd.HasValue && curve.GetPointAt(curve.Count - 1).GetX() != expectedEnd.Value)
 					return false;
 				return true;
 			}
 
-			VXCurve<VType> mcurve = new(defaultValue);
+			VXCurve<TValue> mcurve = new(defaultValue);
 
 			for(int i = 0;i < points.Count;i++)
 			{
@@ -292,17 +292,17 @@ namespace L2750.VXCurve
 
 		public double GetHead()
 		{
-			if(GetPointCount() > 0)return GetPointAt(0).GetX();
+			if(Count > 0)return GetPointAt(0).GetX();
 			else return 0;
 		}
 		public double GetTail()
 		{
-			if(GetPointCount() > 0)return GetPointAt(GetPointCount() - 1).GetX();
+			if(Count > 0)return GetPointAt(Count - 1).GetX();
 			else return 0;
 		}
 		public double GetLength()
 		{
-			if(GetPointCount() > 0)return (double)(GetTail() - GetHead());
+			if(Count > 0)return (double)(GetTail() - GetHead());
 			else return 0;
 		}
 
@@ -310,10 +310,7 @@ namespace L2750.VXCurve
 		{
 			return new(points);
 		}
-		public int GetPointCount()
-		{
-			return points.Count;
-		}
+		public int Count => points.Count;
 		public bool ContainsPoint(VXPoint point)
 		{
 			return point != null && points.Contains(point);
@@ -340,7 +337,7 @@ namespace L2750.VXCurve
 
 			EmitChanged();
 		}
-		public void ClearPoint()
+		public void ClearPoints()
 		{
 			foreach(var e in points)
 			{
@@ -353,7 +350,7 @@ namespace L2750.VXCurve
 
 		public VXPoint GetPointAt(int index)
 		{
-			if(index < 0 || index >= GetPointCount()) throw new ArgumentOutOfRangeException(nameof(index));
+			if(index < 0 || index >= Count) throw new ArgumentOutOfRangeException(nameof(index));
 			return points[index];
 		}
 		public int IndexOf(VXPoint point)
@@ -367,7 +364,7 @@ namespace L2750.VXCurve
 		}
 
 
-		public void MergeCurve(VXCurve<VType> curve,bool clonePoint = true)
+		public void MergeCurve(VXCurve<TValue> curve,bool clonePoint = true)
 		{
 			ArgumentNullException.ThrowIfNull(curve);
 
@@ -384,7 +381,7 @@ namespace L2750.VXCurve
 				return;
 			}
 
-			for(int i = 0;i < curve.GetPointCount();i++)
+			for(int i = 0;i < curve.Count;i++)
 			{
 				var pt = clonePoint ? curve[i].Clone() : curve[i];
 				if(!ContainsPoint(pt))
@@ -395,7 +392,7 @@ namespace L2750.VXCurve
 		}
 
 
-		public abstract class VXPoint : Cloneable<VXPoint>
+		public abstract class VXPoint : ICloneable<VXPoint>
 		{
 			public VXPoint(){}
 			public VXPoint(double x)
@@ -460,15 +457,15 @@ namespace L2750.VXCurve
 
 
 			// 当这个点是第一个点时处理其左侧
-			public abstract VType GetValueBeforeFirst(double x);
-			public abstract VXCurve<VType> GetMetaCurveBeforeFirst(double? virtualLastX = null);
+			public abstract TValue GetValueBeforeFirst(double x);
+			public abstract VXCurve<TValue> GetMetaCurveBeforeFirst(double? virtualLastX = null);
 			// 参考元数据曲线
 			// 如果virtualLastX不为null，应有与其x位置相同的首点；无论如何应有与当前点x位置相同的末点。同时需要首点与末点时至少应有两个点，即使它们可能x位置相同
 
 			// 处理从这个点到下一个点之间
-			public abstract VType GetValue(double x,VXPoint nextPoint);
-			public abstract VType GetValue(); // 处于当前x时进行快速求值
-			public abstract VXCurve<VType> GetMetaCurve(VXPoint nextPoint,double? virtualNextX = null);
+			public abstract TValue GetValue(double x,VXPoint nextPoint);
+			public abstract TValue GetValue(); // 处于当前x时进行快速求值
+			public abstract VXCurve<TValue> GetMetaCurve(VXPoint nextPoint,double? virtualNextX = null);
 			// 参考元数据曲线
 			// 无论如何应有与当前点x位置相同的首点；如果nextPoint/virtualNextX不为null，应有与其（优先级按顺序）x位置相同的末点。同时需要首点与末点时至少应有两个点，即使它们可能x位置相同
 			
@@ -482,35 +479,35 @@ namespace L2750.VXCurve
 		public class ValuedPoint : VXPoint
 		{
 			public ValuedPoint(){}
-			public ValuedPoint(double x,VType value) : base(x)
+			public ValuedPoint(double x,TValue value) : base(x)
 			{
 				SetValue(value);
 			}
 
 
-			VType value = default;
-			public void SetValue(VType value)
+			TValue value = default;
+			public void SetValue(TValue value)
 			{
 				this.value = value;
 				EmitChanged();
 			}
 
-			public override VType GetValueBeforeFirst(double x)
+			public override TValue GetValueBeforeFirst(double x)
 			{
 				return value;
 			}
-			public override VType GetValue(double x,VXPoint nextPoint)
+			public override TValue GetValue(double x,VXPoint nextPoint)
 			{
 				return value;
 			}
-			public override VType GetValue()
+			public override TValue GetValue()
 			{
 				return value;
 			}
 
-			public override VXCurve<VType> GetMetaCurveBeforeFirst(double? virtualLastX = null)
+			public override VXCurve<TValue> GetMetaCurveBeforeFirst(double? virtualLastX = null)
 			{
-				var temp = new VXCurve<VType>();
+				var temp = new VXCurve<TValue>();
 
 				temp.AddPoint(new ValuedPoint(GetX(),GetValue()));
 
@@ -519,9 +516,9 @@ namespace L2750.VXCurve
 				return temp;
 			}
 
-			public override VXCurve<VType> GetMetaCurve(VXPoint nextPoint,double? virtualNextX = null)
+			public override VXCurve<TValue> GetMetaCurve(VXPoint nextPoint,double? virtualNextX = null)
 			{
-				var temp = new VXCurve<VType>();
+				var temp = new VXCurve<TValue>();
 
 				temp.AddPoint(new ValuedPoint(GetX(),GetValue()));
 
@@ -532,7 +529,7 @@ namespace L2750.VXCurve
 			}
 
 
-			public VType Value {get => GetValue(); set => SetValue(value);}
+			public TValue Value {get => GetValue(); set => SetValue(value);}
 		}
 
 		
@@ -540,8 +537,8 @@ namespace L2750.VXCurve
 		{
 			public FunctionPoint()
 			{
-				SetEvaluateFunction((double x,VXPoint nextPoint) => default(VType));
-				SetEvaluateFunctionBeforeFirst((double x) => default(VType));
+				SetEvaluateFunction((double x,VXPoint nextPoint) => default(TValue));
+				SetEvaluateFunctionBeforeFirst((double x) => default(TValue));
 			}
 			public FunctionPoint(double x,EvaluateFunction evaluateFunction,EvaluateFunctionBeforeFirst evaluateFunctionBeforeFirst) : base(x)
 			{
@@ -549,7 +546,7 @@ namespace L2750.VXCurve
 				SetEvaluateFunctionBeforeFirst(evaluateFunctionBeforeFirst);
 			}
 
-			public delegate VType EvaluateFunction(double x,VXPoint nextPoint);
+			public delegate TValue EvaluateFunction(double x,VXPoint nextPoint);
 			EvaluateFunction evaluateFunction = null;
 			public EvaluateFunction GetEvaluateFunction()
 			{
@@ -562,7 +559,7 @@ namespace L2750.VXCurve
 				EmitChanged();
 			}
 
-			public delegate VType EvaluateFunctionBeforeFirst(double x);
+			public delegate TValue EvaluateFunctionBeforeFirst(double x);
 			EvaluateFunctionBeforeFirst evaluateFunctionBeforeFirst = null;
 			public EvaluateFunctionBeforeFirst GetEvaluateFunctionBeforeFirst()
 			{
@@ -592,22 +589,22 @@ namespace L2750.VXCurve
 			}
 
 
-			public override VType GetValueBeforeFirst(double x)
+			public override TValue GetValueBeforeFirst(double x)
 			{
 				return evaluateFunctionBeforeFirst(x);
 			}
-			public override VType GetValue(double x,VXPoint nextPoint)
+			public override TValue GetValue(double x,VXPoint nextPoint)
 			{
 				return evaluateFunction(x,nextPoint);
 			}
-			public override VType GetValue()
+			public override TValue GetValue()
 			{
 				return evaluateFunction(GetX(),null);
 			}
 
-			public override VXCurve<VType> GetMetaCurveBeforeFirst(double? virtualLastX = null)
+			public override VXCurve<TValue> GetMetaCurveBeforeFirst(double? virtualLastX = null)
 			{
-				var temp = new VXCurve<VType>();
+				var temp = new VXCurve<TValue>();
 
 				temp.AddPoint(new ValuedPoint(GetX(),GetValue()));
 
@@ -622,9 +619,9 @@ namespace L2750.VXCurve
 				return temp;
 			}
 
-			public override VXCurve<VType> GetMetaCurve(VXPoint nextPoint,double? virtualNextX = null)
+			public override VXCurve<TValue> GetMetaCurve(VXPoint nextPoint,double? virtualNextX = null)
 			{
-				var temp = new VXCurve<VType>();
+				var temp = new VXCurve<TValue>();
 
 				temp.AddPoint(new ValuedPoint(GetX(),GetValue()));
 
@@ -642,7 +639,7 @@ namespace L2750.VXCurve
 		}
 
 
-		public VType DefaultValue{
+		public TValue DefaultValue{
 			get => GetDefaultValue();
 			set => SetDefaultValue(value);
 		}
@@ -664,7 +661,7 @@ namespace L2750.VXCurve
 					}
 				}
 				var newPointsHashSet = value.ToHashSet();
-				for(int i = 0;i < GetPointCount();i++)
+				for(int i = 0;i < Count;i++)
 				{
 					var pt = GetPointAt(i);
 					if(!newPointsHashSet.Contains(pt))
@@ -826,6 +823,26 @@ namespace L2750.VXCurve
 			public int InterpolationCount {get => GetInterpolationCount(); set => SetInterpolationCount(value);}
 		}
 
+		public enum EasingType
+		{
+			Sine,
+			Quad,
+			Cubic,
+			Quart,
+			Quint,
+			Expo,
+			Circ,
+			Back,
+			Elastic,
+			Bounce
+		}
+		public enum EasingDirection
+		{
+			In,
+			Out,
+			InOut
+		}
+
 		public class EasingPoint : NXCurve.ValuedPoint
 		{
 			public EasingPoint()
@@ -850,7 +867,7 @@ namespace L2750.VXCurve
 			}
 
 
-			EasingType easingType = EasingType.sine;
+			EasingType easingType = EasingType.Sine;
 			public EasingType GetEasingType()
 			{
 				return easingType;
@@ -872,7 +889,7 @@ namespace L2750.VXCurve
 				EmitChanged();
 			}
 
-			EasingDirection easingDirection = EasingDirection.nIn;
+			EasingDirection easingDirection = EasingDirection.In;
 			public EasingDirection GetEasingDirection()
 			{
 				return easingDirection;
@@ -909,40 +926,20 @@ namespace L2750.VXCurve
 			}
 
 
-			public enum EasingType
-			{
-				sine,
-				quad,
-				cubic,
-				quart,
-				quint,
-				expo,
-				circ,
-				back,
-				elastic,
-				bounce
-			}
-			public enum EasingDirection
-			{
-				nIn,
-				nOut,
-				inOut,
-			}
-
 			static EasingHandler GetEasingHandler(EasingType type)
 			{
 				switch(type)
 				{
-					case EasingType.sine : return new SineEasingHandler();
-					case EasingType.quad : return new QuadEasingHandler();
-					case EasingType.cubic : return new CubicEasingHandler();
-					case EasingType.quart : return new QuartEasingHandler();
-					case EasingType.quint : return new QuintEasingHandler();
-					case EasingType.expo : return new ExpoEasingHandler();
-					case EasingType.circ : return new CircEasingHandler();
-					case EasingType.back : return new BackEasingHandler();
-					case EasingType.elastic : return new ElasticEasingHandler();
-					case EasingType.bounce : return new BounceEasingHandler();
+					case EasingType.Sine : return new SineEasingHandler();
+					case EasingType.Quad : return new QuadEasingHandler();
+					case EasingType.Cubic : return new CubicEasingHandler();
+					case EasingType.Quart : return new QuartEasingHandler();
+					case EasingType.Quint : return new QuintEasingHandler();
+					case EasingType.Expo : return new ExpoEasingHandler();
+					case EasingType.Circ : return new CircEasingHandler();
+					case EasingType.Back : return new BackEasingHandler();
+					case EasingType.Elastic : return new ElasticEasingHandler();
+					case EasingType.Bounce : return new BounceEasingHandler();
 				}
 				return null;
 			}
@@ -952,9 +949,9 @@ namespace L2750.VXCurve
 
 				switch(direction)
 				{
-					case EasingDirection.nIn : return easingHandler.GetValueIn;
-					case EasingDirection.nOut : return easingHandler.GetValueOut;
-					case EasingDirection.inOut : return easingHandler.GetValueInOut;
+					case EasingDirection.In : return easingHandler.GetValueIn;
+					case EasingDirection.Out : return easingHandler.GetValueOut;
+					case EasingDirection.InOut : return easingHandler.GetValueInOut;
 				}
 				return null;
 			}
@@ -986,8 +983,8 @@ namespace L2750.VXCurve
 			}
 
 
-			public EasingType PEasingType {get => GetEasingType(); set => SetEasingType(value);}
-			public EasingDirection PEasingDirection {get => GetEasingDirection(); set => SetEasingDirection(value);}
+			public EasingType EasingType {get => GetEasingType(); set => SetEasingType(value);}
+			public EasingDirection EasingDirection {get => GetEasingDirection(); set => SetEasingDirection(value);}
 			public int MetaSamplingCount {get => GetMetaSamplingCount(); set => SetMetaSamplingCount(value);}
 		}
 	}

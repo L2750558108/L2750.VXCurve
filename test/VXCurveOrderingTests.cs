@@ -100,7 +100,7 @@ public class VXCurveOrderingTests
 		Assert.Equal(3,curve.GetEqualXPointsEndIndex(1));
 		Assert.Equal(3,curve.GetEqualXPointsEndIndex(3));
 		Assert.Throws<ArgumentOutOfRangeException>(() => curve.GetEqualXPointsBeginIndex(-1));
-		Assert.Throws<ArgumentOutOfRangeException>(() => curve.GetEqualXPointsEndIndex(curve.GetPointCount()));
+		Assert.Throws<ArgumentOutOfRangeException>(() => curve.GetEqualXPointsEndIndex(curve.Count));
 	}
 
 	[Fact]
@@ -134,7 +134,7 @@ public class VXCurveOrderingTests
 		Assert.Equal(5,clone.GetDefaultValue());
 		Assert.Equal(curve.GetPoints().Select(p => p.GetX()),clone.GetPoints().Select(p => p.GetX()));
 		Assert.Equal(curve.GetPoints().Select(p => p.GetValue()),clone.GetPoints().Select(p => p.GetValue()));
-		for(int i = 0;i < curve.GetPointCount();i++)
+		for(int i = 0;i < curve.Count;i++)
 		{
 			Assert.NotSame(curve.GetPointAt(i),clone.GetPointAt(i));
 		}
@@ -167,7 +167,7 @@ public class VXCurveOrderingTests
 
 		curve.MergeCurve(curve);
 
-		Assert.Equal(4,curve.GetPointCount());
+		Assert.Equal(4,curve.Count);
 		Assert.Equal(new[]{0d,0d,1d,1d},curve.GetPoints().Select(p => p.GetX()));
 		Assert.Equal(new[]{0d,0d,10d,10d},curve.GetPoints().Select(p => p.GetValue()));
 		Assert.All(originalPoints,p => Assert.Contains(p,curve.GetPoints()));
@@ -186,7 +186,7 @@ public class VXCurveOrderingTests
 		Assert.Throws<ArgumentException>(() => curve.AddPoint(point));
 		Assert.Throws<ArgumentException>(() => curve.RemovePoint(P(1,1)));
 		Assert.Throws<ArgumentOutOfRangeException>(() => curve.GetPointAt(-1));
-		Assert.Throws<ArgumentOutOfRangeException>(() => curve.RemovePointAt(curve.GetPointCount()));
+		Assert.Throws<ArgumentOutOfRangeException>(() => curve.RemovePointAt(curve.Count));
 	}
 
 	[Fact]

@@ -40,8 +40,8 @@ public class VXCurveEvaluationTests
 		var curve = new NXCurve(7.5);
 
 		Assert.Equal(7.5,curve.GetValue(0));
-		Assert.Equal(7.5,curve.GetValue(10,NXCurve.EvaluationMode.leftLimit));
-		Assert.Equal(7.5,curve.GetValue(10,NXCurve.EvaluationMode.rightLimit));
+		Assert.Equal(7.5,curve.GetValue(10,NXCurve.EvaluationMode.LeftLimit));
+		Assert.Equal(7.5,curve.GetValue(10,NXCurve.EvaluationMode.RightLimit));
 	}
 
 	[Fact]
@@ -52,8 +52,8 @@ public class VXCurveEvaluationTests
 		curve.AddPoint(P(2,10));
 
 		AssertClose(5,curve.GetValue(1));
-		AssertClose(5,curve.GetValue(1,NXCurve.EvaluationMode.leftLimit));
-		AssertClose(5,curve.GetValue(1,NXCurve.EvaluationMode.rightLimit));
+		AssertClose(5,curve.GetValue(1,NXCurve.EvaluationMode.LeftLimit));
+		AssertClose(5,curve.GetValue(1,NXCurve.EvaluationMode.RightLimit));
 	}
 
 	[Fact]
@@ -64,9 +64,9 @@ public class VXCurveEvaluationTests
 		curve.AddPoint(P(3,30));
 
 		Assert.Equal(10,curve.GetValue(0));
-		Assert.Equal(10,curve.GetValue(-100,NXCurve.EvaluationMode.leftLimit));
+		Assert.Equal(10,curve.GetValue(-100,NXCurve.EvaluationMode.LeftLimit));
 		Assert.Equal(30,curve.GetValue(4));
-		Assert.Equal(30,curve.GetValue(100,NXCurve.EvaluationMode.rightLimit));
+		Assert.Equal(30,curve.GetValue(100,NXCurve.EvaluationMode.RightLimit));
 	}
 
 	[Fact]
@@ -74,13 +74,13 @@ public class VXCurveEvaluationTests
 	{
 		var curve = CurveWithJump();
 
-		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.leftLimit));
-		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.normal));
-		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.rightLimit));
+		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.LeftLimit));
+		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.Normal));
+		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.RightLimit));
 
-		Assert.Equal(0,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.leftLimit));
-		Assert.Equal(2,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.normal));
-		Assert.Equal(2,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.rightLimit));
+		Assert.Equal(0,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.LeftLimit));
+		Assert.Equal(2,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.Normal));
+		Assert.Equal(2,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.RightLimit));
 
 		AssertClose(9.99,curve.GetValue(0.999));
 		AssertClose(20.01,curve.GetValue(1.001));
@@ -91,13 +91,13 @@ public class VXCurveEvaluationTests
 	{
 		var curve = CurveWithJump(lastYields:true);
 
-		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.leftLimit));
-		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.normal));
-		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.rightLimit));
+		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.LeftLimit));
+		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.Normal));
+		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.RightLimit));
 
-		Assert.Equal(0,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.leftLimit));
-		Assert.Equal(1,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.normal));
-		Assert.Equal(2,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.rightLimit));
+		Assert.Equal(0,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.LeftLimit));
+		Assert.Equal(1,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.Normal));
+		Assert.Equal(2,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.RightLimit));
 	}
 
 	[Fact]
@@ -113,10 +113,10 @@ public class VXCurveEvaluationTests
 		curve.AddPoint(right);
 		curve.AddPoint(P(2,30));
 
-		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.leftLimit));
-		AssertClose(15,curve.GetValue(1,NXCurve.EvaluationMode.normal));
-		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.rightLimit));
-		Assert.Equal(2,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.normal));
+		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.LeftLimit));
+		AssertClose(15,curve.GetValue(1,NXCurve.EvaluationMode.Normal));
+		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.RightLimit));
+		Assert.Equal(2,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.Normal));
 	}
 
 	[Fact]
@@ -131,13 +131,13 @@ public class VXCurveEvaluationTests
 		curve.AddPoint(lastOfGroup);
 		curve.AddPoint(P(2,30));
 
-		Assert.Equal(0,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.normal));
-		Assert.Equal(0,curve.GetPointIndexOwnsXOfPointAt(1,NXCurve.EvaluationMode.normal));
-		Assert.Equal(0,curve.GetPointIndexOwnsXOfPointAt(2,NXCurve.EvaluationMode.normal));
+		Assert.Equal(0,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.Normal));
+		Assert.Equal(0,curve.GetPointIndexOwnsXOfPointAt(1,NXCurve.EvaluationMode.Normal));
+		Assert.Equal(0,curve.GetPointIndexOwnsXOfPointAt(2,NXCurve.EvaluationMode.Normal));
 
-		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.normal));
-		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.leftLimit));
-		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.rightLimit));
+		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.Normal));
+		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.LeftLimit));
+		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.RightLimit));
 	}
 
 	[Fact]
@@ -148,14 +148,14 @@ public class VXCurveEvaluationTests
 		curve.AddPoint(P(1,20,1,true));
 		curve.AddPoint(P(2,30));
 
-		Assert.Equal(-1,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.leftLimit));
-		Assert.Equal(-1,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.normal));
-		Assert.Equal(1,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.rightLimit));
+		Assert.Equal(-1,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.LeftLimit));
+		Assert.Equal(-1,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.Normal));
+		Assert.Equal(1,curve.GetPointIndexOwns(1,NXCurve.EvaluationMode.RightLimit));
 		Assert.Equal(-1,curve.GetPointIndexOwnsXOfPointAt(1));
 
-		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.leftLimit));
-		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.normal));
-		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.rightLimit));
+		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.LeftLimit));
+		AssertClose(10,curve.GetValue(1,NXCurve.EvaluationMode.Normal));
+		AssertClose(20,curve.GetValue(1,NXCurve.EvaluationMode.RightLimit));
 	}
 
 	[Fact]
@@ -166,14 +166,14 @@ public class VXCurveEvaluationTests
 		curve.AddPoint(P(2,10,0,true));
 		curve.AddPoint(P(2,20,1,true));
 
-		Assert.Equal(0,curve.GetPointIndexOwns(2,NXCurve.EvaluationMode.leftLimit));
-		Assert.Equal(0,curve.GetPointIndexOwns(2,NXCurve.EvaluationMode.normal));
-		Assert.Equal(2,curve.GetPointIndexOwns(2,NXCurve.EvaluationMode.rightLimit));
+		Assert.Equal(0,curve.GetPointIndexOwns(2,NXCurve.EvaluationMode.LeftLimit));
+		Assert.Equal(0,curve.GetPointIndexOwns(2,NXCurve.EvaluationMode.Normal));
+		Assert.Equal(2,curve.GetPointIndexOwns(2,NXCurve.EvaluationMode.RightLimit));
 
-		AssertClose(10,curve.GetValue(2,NXCurve.EvaluationMode.leftLimit));
-		AssertClose(10,curve.GetValue(2,NXCurve.EvaluationMode.normal));
-		AssertClose(20,curve.GetValue(2,NXCurve.EvaluationMode.rightLimit));
-		AssertClose(20,curve.GetValue(3,NXCurve.EvaluationMode.normal));
+		AssertClose(10,curve.GetValue(2,NXCurve.EvaluationMode.LeftLimit));
+		AssertClose(10,curve.GetValue(2,NXCurve.EvaluationMode.Normal));
+		AssertClose(20,curve.GetValue(2,NXCurve.EvaluationMode.RightLimit));
+		AssertClose(20,curve.GetValue(3,NXCurve.EvaluationMode.Normal));
 	}
 
 	[Fact]
@@ -196,7 +196,7 @@ public class VXCurveEvaluationTests
 	public void SineEasingPoint_EvaluatesCurveBetweenKeys()
 	{
 		var curve = new NXCurve();
-		curve.AddPoint(new EasingPoint(0,0,EasingPoint.EasingType.sine,EasingPoint.EasingDirection.nIn));
+		curve.AddPoint(new EasingPoint(0,0,EasingType.Sine,EasingDirection.In));
 		curve.AddPoint(P(2,10));
 
 		var expected = (1 - Math.Cos(Math.PI / 4)) * 10;
@@ -221,7 +221,7 @@ public class VXCurveEvaluationTests
 	public void ZeroWidthLinearAndEasingSegments_ReturnCurrentPointValue()
 	{
 		var linear = new LinearPoint(1,10);
-		var eased = new EasingPoint(1,15,EasingPoint.EasingType.quad,EasingPoint.EasingDirection.nIn);
+		var eased = new EasingPoint(1,15,EasingType.Quad,EasingDirection.In);
 		var next = P(1,99);
 
 		Assert.Equal(10,linear.GetValue(1,next));

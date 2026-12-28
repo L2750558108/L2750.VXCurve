@@ -33,7 +33,7 @@ public class VXCurveMetaTests
 
 		var meta = curve.GetMetaCurve(-10,10);
 
-		Assert.Equal(0,meta.GetPointCount());
+		Assert.Equal(0,meta.Count);
 		Assert.Equal(3.5,meta.GetDefaultValue());
 	}
 
@@ -48,13 +48,13 @@ public class VXCurveMetaTests
 
 		var meta = curve.GetMetaCurve();
 
-		Assert.Equal(8,meta.GetPointCount());
+		Assert.Equal(8,meta.Count);
 		Assert.Equal(new[]{0d,0d,1d,1d,1d,1d,2d,2d},meta.GetPoints().Select(p => p.GetX()));
 		Assert.Equal(new[]{0d,0d,10d,10d,20d,20d,30d,30d},meta.GetPoints().Select(p => p.GetValue()));
 
-		AssertClose(10,meta.GetValue(1,NXCurve.EvaluationMode.leftLimit));
-		AssertClose(20,meta.GetValue(1,NXCurve.EvaluationMode.normal));
-		AssertClose(20,meta.GetValue(1,NXCurve.EvaluationMode.rightLimit));
+		AssertClose(10,meta.GetValue(1,NXCurve.EvaluationMode.LeftLimit));
+		AssertClose(20,meta.GetValue(1,NXCurve.EvaluationMode.Normal));
+		AssertClose(20,meta.GetValue(1,NXCurve.EvaluationMode.RightLimit));
 	}
 
 	[Fact]
@@ -68,9 +68,9 @@ public class VXCurveMetaTests
 
 		Assert.Equal(new[]{0d,0d,1d,1d},meta.GetPoints().Select(p => p.GetX()));
 		Assert.Equal(new[]{0d,0d,0d,10d},meta.GetPoints().Select(p => p.GetValue()));
-		Assert.Equal(0,meta.GetValue(1,NXCurve.EvaluationMode.leftLimit));
-		Assert.Equal(10,meta.GetValue(1,NXCurve.EvaluationMode.normal));
-		Assert.Equal(10,meta.GetValue(1,NXCurve.EvaluationMode.rightLimit));
+		Assert.Equal(0,meta.GetValue(1,NXCurve.EvaluationMode.LeftLimit));
+		Assert.Equal(10,meta.GetValue(1,NXCurve.EvaluationMode.Normal));
+		Assert.Equal(10,meta.GetValue(1,NXCurve.EvaluationMode.RightLimit));
 	}
 
 	[Fact]
@@ -84,7 +84,7 @@ public class VXCurveMetaTests
 
 		var meta = curve.GetMetaCurve();
 
-		Assert.Equal(7,meta.GetPointCount());
+		Assert.Equal(7,meta.Count);
 		Assert.Equal(new[]{0d,0d,0.25d,0.5d,0.75d,1d,1d},meta.GetPoints().Select(p => p.GetX()).ToArray());
 		Assert.Equal(new[]{0d,0d,0.25d,0.5d,0.75d,1d,1d},meta.GetPoints().Select(p => p.GetValue()).ToArray());
 		AssertClose(0.5,meta.GetValue(0.5));
@@ -100,7 +100,7 @@ public class VXCurveMetaTests
 
 		var meta = curve.GetMetaCurve(virtualLastX:0);
 
-		Assert.Equal(5,meta.GetPointCount());
+		Assert.Equal(5,meta.Count);
 		var expectedX = new[]{0d,2d / 3d,4d / 3d,2d,2d};
 		var expectedY = new[]{0d,2d,4d,4d,4d};
 		for(int i = 0;i < expectedX.Length;i++)
@@ -122,7 +122,7 @@ public class VXCurveMetaTests
 		Assert.All(meta.GetPoints(),p => Assert.Equal(5,p.GetValue()));
 
 		var clamped = curve.GetMetaCurve(virtualLastX:10,virtualNextX:-5);
-		Assert.Equal(4,clamped.GetPointCount());
+		Assert.Equal(4,clamped.Count);
 		Assert.All(clamped.GetPoints(),p => Assert.Equal(1,p.GetX()));
 	}
 
@@ -148,10 +148,10 @@ public class VXCurveMetaTests
 
 		var meta = first.GetMetaCurve(second);
 
-		Assert.Equal(5,meta.GetPointCount());
+		Assert.Equal(5,meta.Count);
 		Assert.All(meta.GetPoints(),p => Assert.Equal(1,p.GetX()));
 		AssertClose(0,meta.GetPointAt(0).GetValue());
-		AssertClose(10,meta.GetPointAt(meta.GetPointCount() - 1).GetValue());
+		AssertClose(10,meta.GetPointAt(meta.Count - 1).GetValue());
 		var values = meta.GetPoints().Select(p => p.GetValue()).ToArray();
 		Assert.True(values.Zip(values.Skip(1),(a,b) => b >= a).All(increasing => increasing));
 		Assert.Contains(values,v => v > 0 && v < 10);
@@ -160,7 +160,7 @@ public class VXCurveMetaTests
 	[Fact]
 	public void EasingPoint_MetaCurve_HasSampledInteriorAndOwnEndpointValues()
 	{
-		var easing = new EasingPoint(0,0,EasingPoint.EasingType.sine,EasingPoint.EasingDirection.nIn);
+		var easing = new EasingPoint(0,0,EasingType.Sine,EasingDirection.In);
 		easing.SetMetaSamplingCount(5);
 		var next = P(2,10);
 		var curve = new NXCurve();
@@ -169,9 +169,9 @@ public class VXCurveMetaTests
 
 		var meta = curve.GetMetaCurve();
 
-		Assert.Equal(7,meta.GetPointCount());
+		Assert.Equal(7,meta.Count);
 		Assert.Equal(0,meta.GetPointAt(0).GetValue());
-		Assert.Equal(10,meta.GetPointAt(meta.GetPointCount() - 1).GetValue());
+		Assert.Equal(10,meta.GetPointAt(meta.Count - 1).GetValue());
 		AssertClose((1 - Math.Cos(Math.PI / 4)) * 10,meta.GetValue(1));
 	}
 }
