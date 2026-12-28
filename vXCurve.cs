@@ -76,7 +76,7 @@ namespace L2750.VXCurve
 		BiList<VXPoint> points = new();
 		Dictionary<VXPoint,Action> pointBindInfos = new();
 
-		protected bool IsPointBinded(VXPoint point)
+		protected bool IsPointBound(VXPoint point)
 		{
 			return pointBindInfos.ContainsKey(point);
 		}
