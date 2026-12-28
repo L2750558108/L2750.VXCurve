@@ -9,6 +9,8 @@
     <Authors>L2750</Authors>
     <Description>A generic piecewise curve library.</Description>
     <PackageTags>curve;vxcurve;bezier;easing;interpolation</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
