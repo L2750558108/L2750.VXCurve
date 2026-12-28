@@ -10,6 +10,7 @@
     <Description>A general-purpose, object-oriented curve interpolation library. Features the ability to use different interpolation methods for different parts of the same curve.</Description>
     <PackageTags>curve;vxcurve;bezier;easing;interpolation</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
