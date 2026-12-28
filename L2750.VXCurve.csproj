@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <PackageId>L2750.VXCurve</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>L2750</Authors>
+    <Description>A generic piecewise curve library.</Description>
+    <PackageTags>curve;vxcurve;bezier;easing;interpolation</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="test\**\*.cs" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
