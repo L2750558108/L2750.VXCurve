@@ -5,12 +5,14 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <PackageId>L2750.VXCurve</PackageId>
-    <Version>1.0.0</Version>
-    <Authors>L2750</Authors>
+    <Version>0.1.0</Version>
+    <Authors>2750558108</Authors>
     <Description>A general-purpose, object-oriented curve interpolation library. Features the ability to use different interpolation methods for different parts of the same curve.</Description>
     <PackageTags>curve;vxcurve;bezier;easing;interpolation</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Copyright>Copyright © 2026 2750558108</Copyright>
+    <RepositoryUrl>https://github.com/L2750558108/L2750.VXCurve</RepositoryUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
