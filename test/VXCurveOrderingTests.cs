@@ -14,7 +14,7 @@ public class VXCurveOrderingTests
 		return new LinearPoint(x,value)
 		{
 			EqualXSortIndex = order,
-			YieldsSelfX = yields
+			YieldsX = yields
 		};
 	}
 

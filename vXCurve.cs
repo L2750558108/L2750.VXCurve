@@ -170,12 +170,12 @@ namespace L2750.VXCurve
 				return GetEqualXPointsEndIndex(index);
 			}
 
-			// 使用最右侧的不具有yieldSelfX的点
+			// 使用最右侧的不具有yieldsX的点
 			int ownerIndex = -1;
 			var pt = GetPointAt(index);
 			for(int i = index;i < Count && GetPointAt(i).GetX() == pt.GetX();i++)
 			{
-				if(!GetPointAt(i).GetYieldsSelfX())
+				if(!GetPointAt(i).GetYieldsX())
 				{
 					ownerIndex = i;
 				}
@@ -184,7 +184,7 @@ namespace L2750.VXCurve
 
 			for(int i = index - 1;;i--)
 			{
-				if(i < 0 || !GetPointAt(i).GetYieldsSelfX() || GetPointAt(i).GetX() != pt.GetX())
+				if(i < 0 || !GetPointAt(i).GetYieldsX() || GetPointAt(i).GetX() != pt.GetX())
 				{
 					return i;
 				}
@@ -437,14 +437,14 @@ namespace L2750.VXCurve
 			}
 			public event Action XChanged;
 
-			bool yieldsSelfX = false;
-			public bool GetYieldsSelfX()
+			bool yieldsX = false;
+			public bool GetYieldsX()
 			{
-				return yieldsSelfX;
+				return yieldsX;
 			}
-			public void SetYieldsSelfX(bool value)
+			public void SetYieldsX(bool value)
 			{
-				yieldsSelfX = value;
+				yieldsX = value;
 
 				EmitChanged();
 			}
@@ -473,7 +473,7 @@ namespace L2750.VXCurve
 		
 			public double X {get => GetX(); set => SetX(value);}
 			public int EqualXSortIndex {get => GetEqualXSortIndex(); set => SetEqualXSortIndex(value);}
-			public bool YieldsSelfX { get => GetYieldsSelfX(); set => SetYieldsSelfX(value); }
+			public bool YieldsX { get => GetYieldsX(); set => SetYieldsX(value); }
 		}
 
 		public class ValuedPoint : VXPoint

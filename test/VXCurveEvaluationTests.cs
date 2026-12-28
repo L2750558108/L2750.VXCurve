@@ -15,7 +15,7 @@ public class VXCurveEvaluationTests
 		return new LinearPoint(x,value)
 		{
 			EqualXSortIndex = order,
-			YieldsSelfX = yields
+			YieldsX = yields
 		};
 	}
 
@@ -87,7 +87,7 @@ public class VXCurveEvaluationTests
 	}
 
 	[Fact]
-	public void LastPointWithYieldsSelfX_MakesNormalDifferFromRightLimit()
+	public void LastPointWithYieldsX_MakesNormalDifferFromRightLimit()
 	{
 		var curve = CurveWithJump(lastYields:true);
 
@@ -101,7 +101,7 @@ public class VXCurveEvaluationTests
 	}
 
 	[Fact]
-	public void PointsWithYieldsSelfX_ChooseRightmostPointWithoutYieldsSelfXForNormal()
+	public void PointsWithYieldsX_ChooseRightmostPointWithoutYieldsXForNormal()
 	{
 		var curve = new NXCurve();
 		curve.AddPoint(P(0,0));
@@ -120,7 +120,7 @@ public class VXCurveEvaluationTests
 	}
 
 	[Fact]
-	public void AllPointsWithYieldsSelfXInInteriorGroup_NormalFallsBackToPreviousPoint()
+	public void AllPointsWithYieldsXInInteriorGroup_NormalFallsBackToPreviousPoint()
 	{
 		var curve = new NXCurve();
 		var previous = P(0,0);
@@ -141,7 +141,7 @@ public class VXCurveEvaluationTests
 	}
 
 	[Fact]
-	public void AllPointsWithYieldsSelfXInFirstGroup_FallsBackBeforeFirstOrToRightLimit()
+	public void AllPointsWithYieldsXInFirstGroup_FallsBackBeforeFirstOrToRightLimit()
 	{
 		var curve = new NXCurve();
 		curve.AddPoint(P(1,10,0,true));
@@ -159,7 +159,7 @@ public class VXCurveEvaluationTests
 	}
 
 	[Fact]
-	public void AllPointsWithYieldsSelfXInLastGroup_NormalUsesPreviousSegmentAndRightUsesLastPoint()
+	public void AllPointsWithYieldsXInLastGroup_NormalUsesPreviousSegmentAndRightUsesLastPoint()
 	{
 		var curve = new NXCurve();
 		curve.AddPoint(P(0,0));
