@@ -6,9 +6,20 @@ using System.Linq;
 
 namespace L2750.VXCurve
 {
+	/// <summary>
+	/// Represents a piecewise curve whose points are ordered by their X coordinates and evaluated using configurable point implementations and evaluation modes.
+	/// </summary>
+	/// <typeparam name="TValue">The type of value produced by the curve.</typeparam>
 	public class VXCurve<TValue> : ICloneable<VXCurve<TValue>>
 	{
+		/// <summary>
+		/// Initializes a new empty curve with the default value of <typeparamref name="TValue"/>.
+		/// </summary>
 		public VXCurve(){}
+		/// <summary>
+		/// Initializes a new empty curve with the specified default value.
+		/// </summary>
+		/// <param name="defaultValue">The default value returned when the curve cannot be evaluated.</param>
 		public VXCurve(TValue defaultValue)
 		{
 			SetDefaultValue(defaultValue);
@@ -35,6 +46,11 @@ namespace L2750.VXCurve
 			return clone;
 		}
 
+		/// <summary>
+		/// Gets the point at the specified index.
+		/// </summary>
+		/// <param name="index">The zero-based index of the point to get.</param>
+		/// <value>The point at the specified index.</value>
 		public VXPoint this[int index]
 		{
 			get
@@ -54,14 +70,29 @@ namespace L2750.VXCurve
 		}
 
 
+		/// <summary>
+		/// Specifies how the curve selects the owning point when multiple points share the same X value.
+		/// </summary>
 		public enum EvaluationMode
 		{
+			/// <summary>
+			/// Selects the rightmost point that does not yield ownership of its X value.
+			/// </summary>
 			Normal,
+			/// <summary>
+			/// Selects the point immediately before the group of points with the same X value.
+			/// </summary>
 			LeftLimit,
+			/// <summary>
+			/// Selects the last point in the group of points with the same X value.
+			/// </summary>
 			RightLimit
 		}
 
 
+		/// <summary>
+		/// Occurs when the curve or one of its bound points changes.
+		/// </summary>
 		public event Action Changed;
 		/// <summary>
 		/// Raises the Changed event.
@@ -407,6 +438,10 @@ namespace L2750.VXCurve
 		{
 			return new(points);
 		}
+		/// <summary>
+		/// Gets the number of points in the curve.
+		/// </summary>
+		/// <value>The number of points currently stored in the curve.</value>
 		public int Count => points.Count;
 		/// <summary>
 		/// Determines whether the curve contains the specified point.
@@ -525,9 +560,19 @@ namespace L2750.VXCurve
 		}
 
 
+		/// <summary>
+		/// Represents a point in a curve and defines how values are evaluated around it.
+		/// </summary>
 		public abstract class VXPoint : ICloneable<VXPoint>
 		{
+			/// <summary>
+			/// Initializes a new point with an X coordinate of 0.
+			/// </summary>
 			public VXPoint(){}
+			/// <summary>
+			/// Initializes a new point at the specified X coordinate.
+			/// </summary>
+			/// <param name="x">The X coordinate of the point.</param>
 			public VXPoint(double x)
 			{
 				SetX(x);
@@ -588,6 +633,9 @@ namespace L2750.VXCurve
 				XChanged?.Invoke();
 				EmitChanged();
 			}
+			/// <summary>
+			/// Occurs when the point's X coordinate or equal-X sort index changes.
+			/// </summary>
 			public event Action XChanged;
 
 			bool yieldsX = false;
@@ -610,6 +658,9 @@ namespace L2750.VXCurve
 				EmitChanged();
 			}
 
+			/// <summary>
+			/// Occurs when the point changes.
+			/// </summary>
 			public event Action Changed;
 			/// <summary>
 			/// Raises the Changed event.
@@ -661,14 +712,37 @@ namespace L2750.VXCurve
 			
 		
 		
+			/// <summary>
+			/// Gets or sets the point's X coordinate.
+			/// </summary>
+			/// <value>The point's X coordinate.</value>
 			public double X {get => GetX(); set => SetX(value);}
+			/// <summary>
+			/// Gets or sets the sort index used to order points that share the same X value.
+			/// </summary>
+			/// <value>The equal-X sort index.</value>
 			public int EqualXSortIndex {get => GetEqualXSortIndex(); set => SetEqualXSortIndex(value);}
+			/// <summary>
+			/// Gets or sets a value indicating whether this point yields ownership of its own X coordinate.
+			/// </summary>
+			/// <value>true if this point yields ownership of its own X coordinate; otherwise, false.</value>
 			public bool YieldsX { get => GetYieldsX(); set => SetYieldsX(value); }
 		}
 
+		/// <summary>
+		/// Represents a curve point that returns a constant value for its segment.
+		/// </summary>
 		public class ValuedPoint : VXPoint
 		{
+			/// <summary>
+			/// Initializes a new valued point with the default value.
+			/// </summary>
 			public ValuedPoint(){}
+			/// <summary>
+			/// Initializes a new valued point at the specified X coordinate with the specified value.
+			/// </summary>
+			/// <param name="x">The X coordinate of the point.</param>
+			/// <param name="value">The constant value returned by the point.</param>
 			public ValuedPoint(double x,TValue value) : base(x)
 			{
 				SetValue(value);
@@ -728,23 +802,45 @@ namespace L2750.VXCurve
 			}
 
 
+			/// <summary>
+			/// Gets or sets the constant value returned by this point.
+			/// </summary>
+			/// <value>The value returned by the point.</value>
 			public TValue Value {get => GetValue(); set => SetValue(value);}
 		}
 
 		
+		/// <summary>
+		/// Represents a curve point that evaluates its segment using user-supplied delegates.
+		/// </summary>
 		public class FunctionPoint : VXPoint
 		{
+			/// <summary>
+			/// Initializes a new function point with default evaluators that return the default value.
+			/// </summary>
 			public FunctionPoint()
 			{
 				SetEvaluateFunction((double x,VXPoint nextPoint) => default(TValue));
 				SetEvaluateFunctionBeforeFirst((double x) => default(TValue));
 			}
+			/// <summary>
+			/// Initializes a new function point at the specified X coordinate with the specified evaluators.
+			/// </summary>
+			/// <param name="x">The X coordinate of the point.</param>
+			/// <param name="evaluateFunction">The delegate used to evaluate the segment between this point and the next point.</param>
+			/// <param name="evaluateFunctionBeforeFirst">The delegate used to evaluate the region before the first point.</param>
 			public FunctionPoint(double x,EvaluateFunction evaluateFunction,EvaluateFunctionBeforeFirst evaluateFunctionBeforeFirst) : base(x)
 			{
 				SetEvaluateFunction(evaluateFunction);
 				SetEvaluateFunctionBeforeFirst(evaluateFunctionBeforeFirst);
 			}
 
+			/// <summary>
+			/// Evaluates the segment between the current point and the next point at the specified X coordinate.
+			/// </summary>
+			/// <param name="x">The X coordinate at which to evaluate.</param>
+			/// <param name="nextPoint">The next point, or null if there is none.</param>
+			/// <returns>The evaluated value.</returns>
 			public delegate TValue EvaluateFunction(double x,VXPoint nextPoint);
 			EvaluateFunction evaluateFunction = null;
 			/// <summary>
@@ -766,6 +862,11 @@ namespace L2750.VXCurve
 				EmitChanged();
 			}
 
+			/// <summary>
+			/// Evaluates the curve before the first point at the specified X coordinate.
+			/// </summary>
+			/// <param name="x">The X coordinate at which to evaluate.</param>
+			/// <returns>The evaluated value.</returns>
 			public delegate TValue EvaluateFunctionBeforeFirst(double x);
 			EvaluateFunctionBeforeFirst evaluateFunctionBeforeFirst = null;
 			/// <summary>
@@ -867,10 +968,18 @@ namespace L2750.VXCurve
 		}
 
 
+		/// <summary>
+		/// Gets or sets the default value returned when the curve cannot be evaluated.
+		/// </summary>
+		/// <value>The default value of the curve.</value>
 		public TValue DefaultValue{
 			get => GetDefaultValue();
 			set => SetDefaultValue(value);
 		}
+		/// <summary>
+		/// Gets or sets all points in the curve.
+		/// </summary>
+		/// <value>A list containing the points in the curve. Assigning a list updates the curve to contain exactly those points.</value>
 		public List<VXPoint> Points{
 			get => GetPoints();
 			set
@@ -904,9 +1013,20 @@ namespace L2750.VXCurve
 
 	namespace NXCurvePoints
 	{
+		/// <summary>
+		/// Represents a curve point that performs linear interpolation to the next point.
+		/// </summary>
 		public class LinearPoint : NXCurve.ValuedPoint
 		{
+			/// <summary>
+			/// Initializes a new linear point with an X coordinate and value of 0.
+			/// </summary>
 			public LinearPoint(){}
+			/// <summary>
+			/// Initializes a new linear point at the specified X coordinate with the specified value.
+			/// </summary>
+			/// <param name="x">The X coordinate of the point.</param>
+			/// <param name="value">The value of the point.</param>
 			public LinearPoint(double x,double value) : base(x,value){}
 
 			
@@ -932,10 +1052,31 @@ namespace L2750.VXCurve
 			}
 		}
 
+		/// <summary>
+		/// Represents a curve point that performs cubic Bezier interpolation to the next point.
+		/// </summary>
 		public class BezierPoint : NXCurve.ValuedPoint
 		{
+			/// <summary>
+			/// Initializes a new Bezier point with an X coordinate and value of 0 and default handle offsets and interpolation count.
+			/// </summary>
 			public BezierPoint(){}
+			/// <summary>
+			/// Initializes a new Bezier point at the specified X coordinate with the specified value.
+			/// </summary>
+			/// <param name="x">The X coordinate of the point.</param>
+			/// <param name="value">The value of the point.</param>
 			public BezierPoint(double x,double value) : base(x,value){}
+			/// <summary>
+			/// Initializes a new Bezier point with the specified coordinates, handle offsets, and interpolation count.
+			/// </summary>
+			/// <param name="x">The X coordinate of the point.</param>
+			/// <param name="value">The value of the point.</param>
+			/// <param name="inHandleX">The X offset of the in handle.</param>
+			/// <param name="inHandleY">The Y offset of the in handle.</param>
+			/// <param name="outHandleX">The X offset of the out handle.</param>
+			/// <param name="outHandleY">The Y offset of the out handle.</param>
+			/// <param name="interpolationCount">The number of interpolated points used when generating the Bezier curve.</param>
 			public BezierPoint(double x,double value,double inHandleX,double inHandleY,double outHandleX,double outHandleY,int interpolationCount = 16) : this(x,value)
 			{
 				SetInHandleX(inHandleX);
@@ -1088,43 +1229,126 @@ namespace L2750.VXCurve
 			}
 		
 		
+			/// <summary>
+			/// Gets or sets the X offset of the in handle.
+			/// </summary>
+			/// <value>The X offset of the in handle.</value>
 			public double InHandleX {get => GetInHandleX(); set => SetInHandleX(value);}
+			/// <summary>
+			/// Gets or sets the Y offset of the in handle.
+			/// </summary>
+			/// <value>The Y offset of the in handle.</value>
 			public double InHandleY {get => GetInHandleY(); set => SetInHandleY(value);}
+			/// <summary>
+			/// Gets or sets the X offset of the out handle.
+			/// </summary>
+			/// <value>The X offset of the out handle.</value>
 			public double OutHandleX {get => GetOutHandleX(); set => SetOutHandleX(value);}
+			/// <summary>
+			/// Gets or sets the Y offset of the out handle.
+			/// </summary>
+			/// <value>The Y offset of the out handle.</value>
 			public double OutHandleY {get => GetOutHandleY(); set => SetOutHandleY(value);}
+			/// <summary>
+			/// Gets or sets the number of interpolated points used when generating the Bezier curve.
+			/// </summary>
+			/// <value>The number of interpolation points.</value>
 			public int InterpolationCount {get => GetInterpolationCount(); set => SetInterpolationCount(value);}
 		}
 
+		/// <summary>
+		/// Specifies the easing function used for interpolation.
+		/// </summary>
 		public enum EasingType
 		{
+			/// <summary>
+			/// Uses the sine easing function.
+			/// </summary>
 			Sine,
+			/// <summary>
+			/// Uses the quadratic easing function.
+			/// </summary>
 			Quad,
+			/// <summary>
+			/// Uses the cubic easing function.
+			/// </summary>
 			Cubic,
+			/// <summary>
+			/// Uses the quartic easing function.
+			/// </summary>
 			Quart,
+			/// <summary>
+			/// Uses the quintic easing function.
+			/// </summary>
 			Quint,
+			/// <summary>
+			/// Uses the exponential easing function.
+			/// </summary>
 			Expo,
+			/// <summary>
+			/// Uses the circular easing function.
+			/// </summary>
 			Circ,
+			/// <summary>
+			/// Uses the back easing function.
+			/// </summary>
 			Back,
+			/// <summary>
+			/// Uses the elastic easing function.
+			/// </summary>
 			Elastic,
+			/// <summary>
+			/// Uses the bounce easing function.
+			/// </summary>
 			Bounce
 		}
+		/// <summary>
+		/// Specifies the direction of the easing function.
+		/// </summary>
 		public enum EasingDirection
 		{
+			/// <summary>
+			/// Eases in from the start value.
+			/// </summary>
 			In,
+			/// <summary>
+			/// Eases out toward the end value.
+			/// </summary>
 			Out,
+			/// <summary>
+			/// Eases in and out within the same segment.
+			/// </summary>
 			InOut
 		}
 
+		/// <summary>
+		/// Represents a curve point that performs easing interpolation to the next point.
+		/// </summary>
 		public class EasingPoint : NXCurve.ValuedPoint
 		{
+			/// <summary>
+			/// Initializes a new easing point with an X coordinate and value of 0 and the default easing type and direction.
+			/// </summary>
 			public EasingPoint()
 			{
 				Init();
 			}
+			/// <summary>
+			/// Initializes a new easing point at the specified X coordinate with the specified value.
+			/// </summary>
+			/// <param name="x">The X coordinate of the point.</param>
+			/// <param name="value">The value of the point.</param>
 			public EasingPoint(double x,double value) : base(x,value)
 			{
 				Init();
 			}
+			/// <summary>
+			/// Initializes a new easing point at the specified X coordinate with the specified value, easing type, and easing direction.
+			/// </summary>
+			/// <param name="x">The X coordinate of the point.</param>
+			/// <param name="value">The value of the point.</param>
+			/// <param name="type">The easing type used for interpolation.</param>
+			/// <param name="direction">The easing direction used for interpolation.</param>
 			public EasingPoint(double x,double value,EasingType type,EasingDirection direction) : this(x,value)
 			{
 				Init();
@@ -1281,8 +1505,20 @@ namespace L2750.VXCurve
 			}
 
 
+			/// <summary>
+			/// Gets or sets the easing type used by this point.
+			/// </summary>
+			/// <value>The easing type used by this point.</value>
 			public EasingType EasingType {get => GetEasingType(); set => SetEasingType(value);}
+			/// <summary>
+			/// Gets or sets the easing direction used by this point.
+			/// </summary>
+			/// <value>The easing direction used by this point.</value>
 			public EasingDirection EasingDirection {get => GetEasingDirection(); set => SetEasingDirection(value);}
+			/// <summary>
+			/// Gets or sets the number of samples used when generating a meta curve.
+			/// </summary>
+			/// <value>The number of meta curve samples.</value>
 			public int MetaSamplingCount {get => GetMetaSamplingCount(); set => SetMetaSamplingCount(value);}
 		}
 	}
